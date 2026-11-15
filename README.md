@@ -17,17 +17,22 @@ permission to use provider content, services or marks.
 
 ## Initial 0.1.0 release status
 
-**0.1.0 is published in AI Kodi Repository for Kodi 21 (Omega) only.** See the
-[release notes and recorded limitations](https://github.com/kcook98765/ai-kodi-repository/releases/tag/tastemade-0.1.0).
+**Tastemade 0.1.0 is published in [kcook-lab-repo](https://github.com/kcook98765/kcook-lab-repo)
+for Kodi 21 (Omega) only.** See the
+[release notes and recorded limitations](https://github.com/kcook98765/kcook-lab-repo/releases/tag/tastemade-0.1.0).
 The frozen package was published on 2026-10-23 UTC (2026-10-22 Pacific).
 
-Retained native evidence covers Linux Kodi 21.3 with Estuary: installation
-through Kodi Lab's uploaded-plugin workflow, sampled navigation, login/session
-reuse, video playback, pause/resume, one forward seek, stop, sequential logout
-refusal and fresh authenticated playback. Kodi's GUI ZIP chooser and
-public-repository installation/update have not been tested for this add-on.
-Retained checks also passed 261 offline mocked tests and all six static stages
-for Nexus and Omega; those checks supply no additional native acceptance.
+Retained native playback evidence covers Linux Kodi 21.3 with Estuary:
+installation through Kodi Lab's uploaded-plugin workflow, sampled navigation,
+login/session reuse, video playback, pause/resume, one forward seek, stop,
+sequential logout refusal and fresh authenticated playback. Separately, the
+owner reported successful Kodi 21.2 Omega installation from the public
+repository under its previous name, but also reported an unresolved add-on
+launch error. That installation report does not establish playback acceptance.
+The renamed repository installer 0.1.1, standalone add-on ZIP installation and
+repository update behavior have not received native acceptance. Retained checks
+also passed 261 offline mocked tests and all six static stages for Nexus and
+Omega; those checks supply no additional native acceptance.
 
 Genuine provider-session expiry, native overlapping logout and native
 missing-artwork fallback remain unobserved. Audible audio was unavailable on the
@@ -51,8 +56,9 @@ repository predate publication. Use the download locations below; the published
 
 ## Requirements
 
-- **Published catalog: Kodi 21 (Omega); native evidence is limited to Linux
-  Kodi 21.3/Estuary.** Other Omega platforms have no native acceptance evidence.
+- **Published catalog: Kodi 21 (Omega).** Native playback evidence is limited
+  to Linux Kodi 21.3/Estuary. The separate Kodi 21.2 report covers installation
+  only; other Omega platforms have no native playback acceptance evidence.
 - Kodi 20 (Nexus) is a source/API target with static checks only and is excluded
   from the initial catalog. Kodi 19 (Matrix) is outside the required
   `xbmc.python >=3.0.1` API floor. Kodi 22 (Piers) is unqualified and excluded;
@@ -73,16 +79,15 @@ playback; complete reliability across all Kodi platforms is not guaranteed.
 ### Standalone ZIP installation
 
 This GitHub project contains the video add-on source, **not a Kodi repository
-add-on**. No source-project Release asset currently exists. The published direct
-download is the [AI Kodi Repository 0.1.0 package](https://kcook98765.github.io/ai-kodi-repository/packages/plugin.video.tastemade/plugin.video.tastemade-0.1.0.zip),
-with a [SHA-256 sidecar](https://kcook98765.github.io/ai-kodi-repository/packages/plugin.video.tastemade/plugin.video.tastemade-0.1.0.zip.sha256).
-The same frozen ZIP is available as a pinned
-[GitHub Release asset](https://github.com/kcook98765/ai-kodi-repository/releases/download/tastemade-0.1.0/plugin.video.tastemade-0.1.0.zip)
-in the distribution repository.
+add-on**. No source-project Release asset currently exists. Download the
+[published Tastemade 0.1.0 ZIP](https://kcook98765.github.io/kcook-lab-repo/packages/plugin.video.tastemade/plugin.video.tastemade-0.1.0.zip)
+and its [SHA-256 sidecar](https://kcook98765.github.io/kcook-lab-repo/packages/plugin.video.tastemade/plugin.video.tastemade-0.1.0.zip.sha256)
+from kcook-lab-repo. The same frozen ZIP is available as a pinned
+[GitHub Release asset](https://github.com/kcook98765/kcook-lab-repo/releases/download/tastemade-0.1.0/plugin.video.tastemade-0.1.0.zip).
 
-1. Download that packaged add-on ZIP and check its SHA-256 against the digest
-   above and its published sidecar. Do not use GitHub's **Code → Download ZIP**
-   or automatic **Source code** archives as an installation package.
+1. Download the packaged add-on ZIP and check its SHA-256 against the digest
+   above and the published sidecar. Do not use GitHub's **Code → Download ZIP**
+   or automatic **Source code** archives as installation packages.
 2. Save the ZIP somewhere Kodi can access, such as your device's Downloads folder
    or a network share.
 3. In Kodi, open **Settings → System → Add-ons** and enable **Unknown sources**
@@ -94,24 +99,35 @@ in the distribution repository.
 Menu wording can vary slightly with your Kodi skin. You can turn Unknown sources
 off again after installing; it may be needed again for a later manual update.
 
-### AI Kodi Repository installation
+### kcook-lab-repo installation (recommended)
 
-The separate [AI Kodi Repository](https://kcook98765.github.io/ai-kodi-repository/)
-provides its repository installer and **Tastemade 0.1.0 in the Omega catalog**.
+The separate [kcook-lab-repo](https://kcook98765.github.io/kcook-lab-repo/)
+provides repository installer **0.1.1** and **Tastemade 0.1.0 in the Kodi 21
+(Omega) catalog**. Install it entirely inside Kodi:
 
-1. Download the [repository.ai.kodi 0.1.0 installer](https://kcook98765.github.io/ai-kodi-repository/packages/repository.ai.kodi/repository.ai.kodi-0.1.0.zip)
-   and its [SHA-256 sidecar](https://kcook98765.github.io/ai-kodi-repository/packages/repository.ai.kodi/repository.ai.kodi-0.1.0.zip.sha256).
-   The existing installer SHA-256 is
-   `f4ec0c67329e70516baa824606f9133ff95516bea0cfcee6370fa2ac7a0afdad`.
-2. On Kodi 21, use **Settings → Add-ons → Install from zip file** to install
-   the repository ZIP, enabling Unknown sources if needed.
-3. Open **Install from repository → AI Kodi Repository → Video add-ons →
-   Tastemade → Install**. Confirm the version is 0.1.0.
-4. Open **Add-ons → Video add-ons → Tastemade**.
+1. Open **Settings → File manager → Add source**.
+2. Enter `https://kcook98765.github.io/kcook-lab-repo/` and name the source
+   **kcook-lab-repo**.
+3. Open **Settings → Add-ons → Install from zip file**. If prompted, enable
+   **Unknown sources** under **Settings → System → Add-ons** and acknowledge
+   Kodi's warning.
+4. Select the **kcook-lab-repo** source and install
+   `repository.ai.kodi-0.1.1.zip`.
+5. Open **Install from repository → kcook-lab-repo → Video add-ons →
+   Tastemade → Install**. Confirm the Tastemade version is 0.1.0.
+6. Open **Add-ons → Video add-ons → Tastemade**.
 
-The repository installer has catalogs for several Kodi versions; that does not
-mean every add-on is admitted or tested in every catalog. Tastemade is published
-in Omega only.
+Alternatively, download the
+[repository.ai.kodi-0.1.1.zip installer](https://github.com/kcook98765/kcook-lab-repo/releases/download/repository-0.1.1/repository.ai.kodi-0.1.1.zip)
+and its [SHA-256 sidecar](https://github.com/kcook98765/kcook-lab-repo/releases/download/repository-0.1.1/repository.ai.kodi-0.1.1.zip.sha256),
+then install the repository ZIP using **Install from zip file**. Its SHA-256 is
+`e1dda80a7f734681553583592fb993295b60a5457b066aab059dadcc96b39aee`.
+
+The repository add-on ID remains `repository.ai.kodi` despite the renamed
+display name. The repository has catalogs for several Kodi versions, but
+Tastemade is published in Omega only. Repository-driven installation allows
+Kodi to check for updates according to your update settings. Native update
+behavior and installation through the renamed source remain unqualified.
 
 ## First-time setup
 
@@ -154,8 +170,8 @@ ad-filtering or DRM-bypass feature.
 
 ## Updates
 
-AI Kodi Repository's Omega catalog is the update feed; updates also depend on
-your Kodi update settings. The current published version is 0.1.0.
+kcook-lab-repo's Omega catalog is the update feed; updates also depend on
+your Kodi update settings. The current published Tastemade version is 0.1.0.
 For manual updates, use only a newer reviewed package announced by this project
 and choose **Install from zip file**. Source-project Release mirrors are not
 currently provided. Installing a newer version with the same add-on ID normally
@@ -206,6 +222,11 @@ their absence from the ZIP does not resolve the provider terms restriction or
 grant permission for their display. The bundled icon and background are original
 generic artwork, not official branding; see the
 [artwork notice](resources/ARTWORK-NOTICE.txt).
+
+Development and testing were assisted by the separate
+[Kodi Lab project](https://github.com/kcook98765/kodi-lab). See the
+[Kodi community Kodi Lab thread](https://forum.kodi.tv/showthread.php?tid=388999)
+for background.
 
 For source checks and packaging guidance, see
 [CONTRIBUTING.md](https://github.com/kcook98765/plugin.video.tastemade/blob/main/CONTRIBUTING.md).
