@@ -6,7 +6,7 @@ episodes, with optional live TV.
 This is an unofficial Kodi add-on developed independently and is not affiliated
 with, endorsed by, or sponsored by Tastemade. Tastemade and associated marks
 belong to their respective owners. **Tastemade does not support this add-on.**
-Use this project's issue tracker for add-on problems.
+For reproducible add-on defects, see [Troubleshooting and support](#troubleshooting-and-support).
 
 An eligible Tastemade account and the appropriate content entitlement are
 required for playback. This add-on does not bypass subscriptions, purchases,
@@ -14,6 +14,8 @@ regional restrictions or DRM. No provider authorization for this integration
 has been obtained or is claimed. The unresolved Tastemade terms-of-service
 restriction remains a release risk; the project's MIT license does not grant
 permission to use provider content, services or marks.
+
+**Kodi Forum:** [Project discussion](https://forum.kodi.tv/showthread.php?tid=389833) for community questions and feedback.
 
 ## Initial 0.1.0 release status
 
@@ -224,9 +226,8 @@ generic artwork, not official branding; see the
 [artwork notice](resources/ARTWORK-NOTICE.txt).
 
 Development and testing were assisted by the separate
-[Kodi Lab project](https://github.com/kcook98765/kodi-lab). See the
-[Kodi community Kodi Lab thread](https://forum.kodi.tv/showthread.php?tid=388999)
-for background.
+[Kodi Lab project](https://github.com/kcook98765/kodi-lab).
+[Kodi Lab development discussion](https://forum.kodi.tv/showthread.php?tid=388999).
 
 For source checks and packaging guidance, see
 [CONTRIBUTING.md](https://github.com/kcook98765/plugin.video.tastemade/blob/main/CONTRIBUTING.md).
