@@ -19,6 +19,7 @@ Keeps Kodi's native views and playback controls. Includes original generic icon 
     <disclaimer lang="en_GB">Independent, unofficial add-on; not affiliated with or endorsed by Tastemade. Service/content names identify their respective owners. Eligible account permissions are required; no purchase, DRM or region bypass is provided. Password masking does not encrypt saved settings. Media/session URLs may appear in native Kodi or player logs; review logs before sharing and protect reusable credentials. Original artwork is not a legal guarantee of trademark clearance.</disclaimer>
     <platform>all</platform>
     <license>MIT</license>
+    <forum>https://forum.kodi.tv/showthread.php?tid=389833</forum>
     <language>en</language>
     <website>https://www.tastemade.com/</website>
     <news>Prepared the permanent plugin.video.tastemade identity and standalone installation guide. Earlier development builds use a separate settings profile; sign in again after installing this add-on. Includes VOD and season browsing, optional direct InputStream Adaptive live TV and original icon/fanart.</news>
