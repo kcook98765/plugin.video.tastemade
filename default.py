@@ -1,4 +1,4 @@
-"""Kodi Nexus entry point; implementation lives in resources/lib."""
+"""Kodi entry point; implementation lives in resources/lib."""
 import os
 import sys
 

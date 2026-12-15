@@ -3,7 +3,7 @@
 The caller owns inventory completeness and fetching. No inventory cap is applied
 here, and missing or malformed raw numbers remain unknown rather than season 0.
 """
-from typing import Optional
+from typing import Dict, List, Optional
 
 from service import PAGE_SIZE, ServiceError, catalog_page, page_offset
 
@@ -38,13 +38,13 @@ def _number_key(number):
     return number is None, number if number is not None else 0
 
 
-def season_groups(items) -> list[dict]:
+def season_groups(items) -> List[dict]:
     """Group supported episodes from a list/tuple, stably sorting raw numbers.
 
     IDs must be nonblank strings or nonnegative, non-boolean integers (no numeric
     ID cap). Assets are preserved verbatim; only new grouping lists are sorted.
     """
-    groups: dict[Optional[int], list[dict]] = {}
+    groups: Dict[Optional[int], List[dict]] = {}
     for item in items if isinstance(items, (list, tuple)) else ():
         if not isinstance(item, dict) or item.get('type') != 'episode':
             continue
@@ -67,8 +67,8 @@ def season_page(items, season, offset) -> dict:
     """Select a season route value and use the existing bounded paging contract."""
     number = season_number(season)
     offset = page_offset(offset)
-    selected: list[dict] = next((group['items'] for group in season_groups(items)
-                     if group['number'] == number), [])
+    selected: List[dict] = next((group['items'] for group in season_groups(items)
+                                 if group['number'] == number), [])
     return catalog_page({'items': selected[offset:offset + PAGE_SIZE + 1],
                          'total': len(selected), 'offset': offset,
                          'size': PAGE_SIZE + 1}, offset)

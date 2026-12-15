@@ -89,7 +89,7 @@ class AddonArtworkTests(unittest.TestCase):
         self.assertLess(len(self.metadata.findtext('news')), 1500)
 
     def test_no_fake_gallery_or_service_and_version_unchanged(self):
-        self.assertEqual(self.root.get('version'), '0.1.0')
+        self.assertEqual(self.root.get('version'), '0.1.1')
         self.assertFalse(self.metadata.findall('assets/screenshot'))
         self.assertFalse(self.root.findall("extension[@point='xbmc.service']"))
         self.assertEqual(self.root.find("requires/import[@addon='inputstream.adaptive']").get('optional'), 'true')

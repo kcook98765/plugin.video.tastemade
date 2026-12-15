@@ -103,7 +103,8 @@ class LiveUrlPolicyTests(OfflineLiveTests):
                 with self.subTest(length=len(credential), location='query' if '?' in url else 'path'), \
                         self.assertRaises(service.UnsupportedStreamError) as result:
                     service.checked_live_url(url, credentials=(credential,))
-                self.assertNotIn(credential, ''.join(traceback.format_exception(result.exception)))
+                rendered = ''.join(traceback.TracebackException.from_exception(result.exception).format())
+                self.assertNotIn(credential, rendered)
 
     def test_form_encoded_spaces_do_not_hide_long_credential_substrings(self):
         credential = 'long pass'
@@ -175,7 +176,8 @@ class LiveResolverTests(OfflineLiveTests):
             with self.subTest(length=len(bearer)), self.assertRaises(service.UnsupportedStreamError) as result:
                 client.resolve('channel', 'fixture')
             self.assertEqual(client.get.call_count, 3)
-            self.assertNotIn(bearer, ''.join(traceback.format_exception(result.exception)))
+            rendered = ''.join(traceback.TracebackException.from_exception(result.exception).format())
+            self.assertNotIn(bearer, rendered)
             self.assertNotIn(bearer, repr(self.lines))
 
     def test_short_api_bearer_with_authorization_prefix_is_also_refused(self):
@@ -232,7 +234,7 @@ class LiveAddonContractTests(unittest.TestCase):
         self.assertEqual(len(dependencies), 2)
         python, isa = [next(node for node in dependencies if node.get('addon') == name)
                        for name in ['xbmc.python', 'inputstream.adaptive']]
-        self.assertEqual(python.get('version'), '3.0.1')
+        self.assertEqual(python.get('version'), '3.0.0')
         self.assertEqual(isa.get('version'), '20.3.18')
         self.assertEqual(isa.get('optional'), 'true')
         self.assertFalse(manifest.findall("extension[@point='xbmc.service']"))

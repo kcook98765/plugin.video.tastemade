@@ -571,13 +571,17 @@ class MetadataRoutingTests(unittest.TestCase):
         icons = {'settings': 'icons/settings.png', 'login': 'icons/settings/profiles.png',
                  'browse': 'DefaultAddonVideo.png', 'logout': 'DefaultUser.png'}
         for url, item, folder, _ in self.listed:
-            self.assertTrue(folder)
+            action = parse_qs(urlsplit(url).query)['action'][0]
+            self.assertEqual(folder, action == 'browse')
             tag = item.getVideoInfoTag.return_value
             tag.setTitle.assert_called_once()
             tag.setPlot.assert_called_once()
             tag.setMediaType.assert_not_called()
-            item.setProperty.assert_not_called()
-            icon = icons[parse_qs(urlsplit(url).query)['action'][0]]
+            if folder:
+                item.setProperty.assert_not_called()
+            else:
+                item.setProperty.assert_called_once_with('IsPlayable', 'false')
+            icon = icons[action]
             item.setArt.assert_called_once_with({'icon': icon, 'thumb': icon})
         self.addon.getSetting.assert_not_called()
         self.modules['xbmc'].executebuiltin.assert_not_called()

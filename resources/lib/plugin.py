@@ -1,4 +1,4 @@
-"""Normal plugin routing only. UI actions replace their route with safe root."""
+"""Kodi directory, playback and menu action routes."""
 import sys
 from urllib.parse import parse_qs, urlencode
 
@@ -16,15 +16,72 @@ from live_playback import ensure_inputstream
 from service import AuthenticationError, Client, ServiceError, checked_live_url, page_offset, vod_playback_path
 
 
+UI_ACTIONS = ('settings', 'login', 'logout')
+
+
+def _set_listing_info(item, title, summary, metadata=None):
+    """Write video metadata or an untyped folder hint before listing the item."""
+    plot = (metadata.plot if metadata else '') or clean_description(summary)
+    if not metadata and not plot:
+        return
+
+    tag = item.getVideoInfoTag()
+    if not hasattr(tag, 'setTitle'):
+        # Matrix exposes a read-only InfoTagVideo and writes through ListItem.
+        info = {'title': title}
+        if plot:
+            info['plot'] = plot
+        if metadata:
+            info['mediatype'] = metadata.media_type
+            for key, value in (('plotoutline', metadata.outline), ('tvshowtitle', metadata.show_title),
+                               ('premiered', metadata.premiered), ('genre', metadata.genres)):
+                if value:
+                    info[key] = value
+            for key, value in (('season', metadata.season), ('episode', metadata.episode),
+                               ('year', metadata.year)):
+                if value is not None:
+                    info[key] = value
+        item.setInfo('video', info)
+        return
+
+    tag.setTitle(title)
+    if plot:
+        tag.setPlot(plot)
+    if not metadata:
+        return
+    tag.setMediaType(metadata.media_type)
+    if metadata.outline:
+        tag.setPlotOutline(metadata.outline)
+    if metadata.show_title:
+        tag.setTvShowTitle(metadata.show_title)
+    if metadata.season is not None:
+        tag.setSeason(metadata.season)
+    if metadata.episode is not None:
+        tag.setEpisode(metadata.episode)
+    if metadata.year is not None:
+        tag.setYear(metadata.year)
+    if metadata.premiered:
+        tag.setPremiered(metadata.premiered)
+    if metadata.genres:
+        tag.setGenres(metadata.genres)
+
+
 def run():
-    configure(lambda line: xbmc.log(line, xbmc.LOGWARNING))
-    addon = xbmcaddon.Addon()
     handle = int(sys.argv[1])
     base = sys.argv[0]
     query = parse_qs(sys.argv[2].lstrip('?'))
     action = query.get('action', ['root'])[0]
+    # Kodi runs non-playable plugin items with handle -1 and keeps the
+    # current directory. Old action folders can still be in Kodi's history.
+    if handle < 0:
+        if action not in UI_ACTIONS:
+            return
+    elif action in UI_ACTIONS:
+        action = 'root'
+
     playback = action == 'play'
-    ui_action = action in ('settings', 'login', 'logout')
+    configure(lambda line: xbmc.log(line, xbmc.LOGWARNING))
+    addon = xbmcaddon.Addon()
     success = True
     store = None
 
@@ -51,41 +108,14 @@ def run():
         if numbered and metadata and metadata.episode is not None:
             label = '{:02d}. {}'.format(metadata.episode, label)
         item = xbmcgui.ListItem(label=label)
+        _set_listing_info(item, metadata.title if metadata else label, summary, metadata)
         if metadata:
-            # Populate the listed item, not only the later playback result:
-            # Kodi's native Information action must work before resolution.
-            tag = item.getVideoInfoTag()
-            tag.setTitle(metadata.title)
-            tag.setMediaType(metadata.media_type)
-            plot = metadata.plot or clean_description(summary)
-            if plot:
-                tag.setPlot(plot)
-            if metadata.outline:
-                tag.setPlotOutline(metadata.outline)
-            if metadata.show_title:
-                tag.setTvShowTitle(metadata.show_title)
-            if metadata.season is not None:
-                tag.setSeason(metadata.season)
-            if metadata.episode is not None:
-                tag.setEpisode(metadata.episode)
-            if metadata.year is not None:
-                tag.setYear(metadata.year)
-            if metadata.premiered:
-                tag.setPremiered(metadata.premiered)
-            if metadata.genres:
-                tag.setGenres(metadata.genres)
             item.setArt(metadata.art)
         else:
             icons = {'settings': 'icons/settings.png', 'login': 'icons/settings/profiles.png',
                      'browse': 'DefaultAddonVideo.png', 'logout': 'DefaultUser.png'}
             fallback = icon or icons.get(route, 'DefaultFolder.png')
             item.setArt({'icon': fallback, 'thumb': fallback})
-            plot = clean_description(summary)
-            if plot:
-                # Untyped folder help, not a playable video's fabricated metadata.
-                tag = item.getVideoInfoTag()
-                tag.setTitle(label)
-                tag.setPlot(plot)
         if clean_label(secondary):
             item.setLabel2(clean_label(secondary))
         if not folder:
@@ -139,16 +169,16 @@ def run():
         return addon.getSetting('username'), addon.getSetting('password')
 
     try:
-        if not playback:
+        if handle >= 0 and not playback:
             xbmcplugin.setContent(handle, 'files')
             heading(clean_label(value('title'), 'Tastemade'))
             xbmcplugin.setPluginFanart(handle)
         if action == 'root':
             # Root stays offline and does not read authentication/profile data.
-            add(text(30003), 'settings', summary=text(30030))
-            add(text(30004), 'login', summary=text(30031))
+            add(text(30003), 'settings', folder=False, summary=text(30030))
+            add(text(30004), 'login', folder=False, summary=text(30031))
             add(text(30005), 'browse', summary=text(30029))
-            add(text(30013), 'logout', summary=text(30032))
+            add(text(30013), 'logout', folder=False, summary=text(30032))
         elif action == 'settings':
             addon.openSettings()
             username, password = account()
@@ -295,10 +325,6 @@ def run():
         if playback:
             if not success:
                 xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem())
-        else:
-            xbmcplugin.endOfDirectory(handle, succeeded=success or ui_action, cacheToDisc=False)
-            if ui_action:
-                # Replace the action URL after the modal closes, including on
-                # failure. Restoring Videos must never reopen login/settings.
-                xbmc.executebuiltin('Container.Update({},replace)'.format(base))
+        elif handle >= 0:
+            xbmcplugin.endOfDirectory(handle, succeeded=success, cacheToDisc=False)
         configure(None)

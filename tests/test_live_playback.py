@@ -109,7 +109,8 @@ class LiveKodiPlaybackTests(unittest.TestCase):
 
     def route(self, action='play', kind='channel', **parameters):
         query = urlencode(dict(action=action, kind=kind, asset='fixture', **parameters))
-        with patch.object(sys, 'argv', ['plugin://fixture/', '1', '?' + query]):
+        handle = '-1' if action in ('settings', 'login', 'logout') else '1'
+        with patch.object(sys, 'argv', ['plugin://fixture/', handle, '?' + query]):
             self.plugin.run()
 
     def assert_private(self):
@@ -448,15 +449,14 @@ class LiveKodiPlaybackTests(unittest.TestCase):
                 self.reset_calls()
                 self.route(action)
                 self.assert_isa_untouched()
-                self.modules['xbmc'].executebuiltin.assert_called_once_with(
-                    'Container.Update(plugin://fixture/,replace)')
+                self.modules['xbmc'].executebuiltin.assert_not_called()
                 self.modules['xbmcaddon'].Addon.assert_called_once_with()
                 self.addon.getSettingBool.assert_not_called()
                 self.properties.assert_not_called()
                 self.guard.assert_not_called()
                 self.isa.getAddonInfo.assert_not_called()
                 self.modules['xbmcplugin'].setResolvedUrl.assert_not_called()
-                self.modules['xbmcplugin'].endOfDirectory.assert_called_once_with(1, succeeded=True, cacheToDisc=False)
+                self.modules['xbmcplugin'].endOfDirectory.assert_not_called()
 
     def test_vod_stays_native_without_live_flag_isa_or_live_validation(self):
         vod_url = 'https://fixture.invalid/vod/master.m3u8'

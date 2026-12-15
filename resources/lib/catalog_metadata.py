@@ -83,9 +83,8 @@ def _plain_text(value):
     try:
         parser.feed(value)
         parser.close()
-    except (AssertionError, ValueError):
-        # Malformed optional HTML must not invalidate the directory. Older
-        # Kodi Python parsers can assert on unsupported declarations.
+    except (AssertionError, NotImplementedError, ValueError):
+        # Older Python HTML parsers can raise on unsupported declarations.
         return ''
     return ''.join(c for c in ''.join(parser.parts)
                    if c in '\n\t' or category(c) not in ('Cc', 'Cf', 'Cs'))

@@ -147,16 +147,22 @@ class NavigationRoutingTests(unittest.TestCase):
         return list(self.listed)
 
     def assert_help_folder(self, entry, summary, icon='DefaultFolder.png'):
-        self.assertTrue(entry.folder)
+        self.assert_help_item(entry, summary, icon, folder=True)
+
+    def assert_help_item(self, entry, summary, icon, folder):
+        self.assertEqual(entry.folder, folder)
         tag = entry.item.getVideoInfoTag.return_value
         self.assertCountEqual(tag.method_calls, [call.setTitle(entry.label), call.setPlot(summary)])
-        entry.item.setProperty.assert_not_called()
+        if folder:
+            entry.item.setProperty.assert_not_called()
+        else:
+            entry.item.setProperty.assert_called_once_with('IsPlayable', 'false')
         entry.item.setLabel2.assert_not_called()
         entry.item.setArt.assert_called_once_with({'icon': icon, 'thumb': icon})
         self.assertIn(call.getVideoInfoTag().setTitle(entry.label), entry.inserted)
         self.assertIn(call.getVideoInfoTag().setPlot(summary), entry.inserted)
 
-    def test_root_keeps_four_offline_rows_with_help_and_native_folder_icons(self):
+    def test_root_keeps_four_offline_rows_with_help_and_actions(self):
         entries = self.route()
         self.assertEqual([entry.label for entry in entries],
                          ['Settings', 'Verify login', 'Browse', 'Sign out'])
@@ -165,7 +171,7 @@ class NavigationRoutingTests(unittest.TestCase):
                 ['icons/settings.png', 'icons/settings/profiles.png',
                  'DefaultAddonVideo.png', 'DefaultUser.png']):
             self.assertEqual(entry.query, {'action': [action]})
-            self.assert_help_folder(entry, LABELS[summary_id], icon)
+            self.assert_help_item(entry, LABELS[summary_id], icon, folder=action == 'browse')
         self.factory.assert_not_called()
         self.assertEqual(self.client.method_calls, [])
         self.directory.setContent.assert_called_once_with(1, 'files')

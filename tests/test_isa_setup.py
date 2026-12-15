@@ -97,7 +97,7 @@ class InputstreamSetupTests(unittest.TestCase):
         with self.assertRaises(service.ServiceError) as result:
             self.setup_inputstream()
         self.assertEqual(str(result.exception), expected)
-        rendered = ''.join(traceback.format_exception(result.exception))
+        rendered = ''.join(traceback.TracebackException.from_exception(result.exception).format())
         self.assertNotIn(MARKER, rendered)
         self.assertNotIn('SensitiveSentinel', rendered)
 

@@ -290,7 +290,7 @@ class SessionRaceTests(unittest.TestCase):
                         store.token('synthetic-sensitive-token')
                     except service.ServiceError as error:
                         # Public message and traceback must suppress raw OS text.
-                        rendered = ''.join(traceback.format_exception(error))
+                        rendered = ''.join(traceback.TracebackException.from_exception(error).format())
                         self.assertNotIn('synthetic-secret', rendered)
                         self.assertNotIn('synthetic-sensitive-token', str(error))
                     else:
@@ -318,7 +318,8 @@ class SessionRaceTests(unittest.TestCase):
             try:
                 self.seed.token('synthetic-never-saved')
             except service.ServiceError as error:
-                self.assertNotIn('synthetic-private-os-detail', ''.join(traceback.format_exception(error)))
+                rendered = ''.join(traceback.TracebackException.from_exception(error).format())
+                self.assertNotIn('synthetic-private-os-detail', rendered)
             else:
                 self.fail('Expected a sanitized storage failure.')
         self.assertEqual(self.read(), before)

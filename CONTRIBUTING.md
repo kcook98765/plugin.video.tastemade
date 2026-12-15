@@ -7,10 +7,11 @@ local source checks and preparation of standalone add-on packages.
 
 - The Kodi add-on ID is **`plugin.video.tastemade`**. Keep `addon.xml`, the settings
   section, translation header and package root consistent with it.
-- The source manifest currently declares version **0.1.0**. A version in source
+- The source manifest currently declares candidate version **0.1.1**. A version in source
   is not evidence that a release has been published.
-- Target Kodi 20/Nexus and 21/Omega APIs. The optional InputStream Adaptive live
-  path requires 20.3.18+ on Nexus or 21.4.3+ on Omega from the matching branch.
+- Target Kodi 19/Matrix through Kodi 22/Piers RC2 for installation, Settings and
+  browsing. The optional live path requires InputStream Adaptive 20.3.18+ on
+  Nexus or 21.4.3+ on Omega from the matching branch.
 - Python modules that import Kodi APIs must run inside Kodi or with explicit test
   mocks. Type stubs are for static analysis, not an executable Kodi runtime.
 
@@ -60,7 +61,6 @@ named `plugin.video.tastemade/` and `addon.xml` directly inside it:
 ```text
 plugin.video.tastemade/
   LICENSE.txt
-  README.md
   addon.xml
   default.py
   resources/ARTWORK-NOTICE.txt
@@ -79,8 +79,7 @@ plugin.video.tastemade/
 
 Keep tests, build tools, contributor documentation, Git metadata, local reports,
 other ZIPs, credentials, profiles, settings values and caches out of the package.
-The root README is included for reference; its contributor link is intended for
-the online source tree, not as an additional runtime dependency.
+The README and contributing guide are maintained in the source tree.
 
 Before attaching a package to a release:
 

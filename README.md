@@ -17,6 +17,28 @@ permission to use provider content, services or marks.
 
 **Kodi Forum:** [Project discussion](https://forum.kodi.tv/showthread.php?tid=389833) for community questions and feedback.
 
+## Tastemade 0.1.1 compatibility
+
+Tastemade add-on version **0.1.1** was tested on Kodi **19.5 Matrix, 20.5
+Nexus, 21.3 Omega and 22 RC2 Piers**. It adds Matrix-compatible video metadata
+and uses Kodi menu actions for Settings, Verify login and Sign out so those
+actions leave the current listing in place. The Settings action still checks
+the local account binding when the dialog closes.
+
+The same ZIP installed natively on all four Kodi versions. Fixture browsing
+verified episode listings, metadata and artwork. Save and Cancel returned to
+the add-on menu without reopening Settings, and saved settings survived a full
+Kodi restart. The 262 offline tests and exact ZIP smoke also passed on Python
+3.8.20 and 3.12.3.
+
+Those compatibility checks cover offline browsing with fixture data. Provider
+access, authentication, media playback and repository updates are outside that
+scope. Live TV remains experimental, off by default and limited to the
+supported InputStream Adaptive versions on Nexus and Omega.
+
+The installation links below are for published Tastemade **0.1.0** and the
+separate **`repository.ai.kodi` installer 0.1.1**.
+
 ## Initial 0.1.0 release status
 
 **Tastemade 0.1.0 is published in [kcook-lab-repo](https://github.com/kcook98765/kcook-lab-repo)
@@ -61,11 +83,10 @@ repository predate publication. Use the download locations below; the published
 - **Published catalog: Kodi 21 (Omega).** Native playback evidence is limited
   to Linux Kodi 21.3/Estuary. The separate Kodi 21.2 report covers installation
   only; other Omega platforms have no native playback acceptance evidence.
-- Kodi 20 (Nexus) is a source/API target with static checks only and is excluded
-  from the initial catalog. Kodi 19 (Matrix) is outside the required
-  `xbmc.python >=3.0.1` API floor. Kodi 22 (Piers) is unqualified and excluded;
-  live playback rejects InputStream Adaptive 22.x. Manifest `platform=all`
-  does not establish all-platform support.
+- The published 0.1.0 ZIP requires `xbmc.python >=3.0.1`, above Matrix's API
+  version. Matrix, Nexus and Piers are excluded from the initial public catalog.
+  The 0.1.1 candidate lowers the manifest minimum to `3.0.0`. The documented
+  native checks apply to the specific Linux Kodi builds tested.
 - An internet connection. Browsing the catalogue does not require signing in.
 - An eligible Tastemade account for playback; available content depends on your
   account and location.
@@ -144,7 +165,8 @@ Use **Sign out** to clear the local session; this does not sign out other device
 
 ### Optional live TV
 
-Live TV is **off by default**.
+Live TV is **off by default** and requires the matching InputStream Adaptive
+20.x version (20.3.18+) on Nexus or 21.x version (21.4.3+) on Omega.
 
 1. Open **Settings → Playback** and enable **Enable live TV (requires InputStream Adaptive)**.
 2. Open **Browse → Live TV** and select a channel.

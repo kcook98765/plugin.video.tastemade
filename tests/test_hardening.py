@@ -191,7 +191,8 @@ class ServiceTests(unittest.TestCase):
             opener.open.side_effect = problem
             with patch.object(service, 'build_opener', return_value=opener), self.assertRaises(expected) as result:
                 service.fetch('https://fixture.invalid/')
-            self.assertNotIn('SYNTHETIC-SENSITIVE-MARKER', ''.join(traceback.format_exception(result.exception)))
+            rendered = ''.join(traceback.TracebackException.from_exception(result.exception).format())
+            self.assertNotIn('SYNTHETIC-SENSITIVE-MARKER', rendered)
 
     def test_menu_dedup_preserves_different_references(self):
         client = self.client()
@@ -250,54 +251,83 @@ class NavigationTests(unittest.TestCase):
         sys.modules.pop('plugin', None)
         self.plugin = importlib.import_module('plugin')
 
-    def route(self, action):
-        with patch.object(sys, 'argv', ['plugin://fixture/', '1', '?action=' + action]):
+    def route(self, action, handle=-1):
+        with patch.object(sys, 'argv', ['plugin://fixture/', str(handle), '?action=' + action]):
             self.plugin.run()
+
+    def assert_no_navigation(self):
+        self.modules['xbmc'].executebuiltin.assert_not_called()
+        for name in ('addDirectoryItem', 'setContent', 'setPluginCategory', 'setPluginFanart',
+                     'endOfDirectory', 'setResolvedUrl'):
+            getattr(self.modules['xbmcplugin'], name).assert_not_called()
 
     def test_root_is_offline_four_entries_no_account_reads(self):
         with patch.object(self.plugin, 'Client') as client, patch.object(self.plugin, 'SessionStore') as store:
-            self.route('root')
+            self.route('root', handle=1)
         client.assert_not_called()
         store.assert_not_called()
         self.addon.getSetting.assert_not_called()
         self.assertEqual(self.modules['xbmcplugin'].addDirectoryItem.call_count, 4)
 
-    def test_login_success_restores_root_without_reopening_action(self):
+    def test_login_success_leaves_listing_untouched(self):
         with patch.object(self.plugin, 'SessionStore'), patch.object(self.plugin, 'authenticated_client', return_value=(None, 'reused')):
             self.route('login')
         self.assertIn('saved viewing session', self.dialog.ok.call_args.args[1])
-        self.modules['xbmc'].executebuiltin.assert_called_once_with('Container.Update(plugin://fixture/,replace)')
+        self.assert_no_navigation()
         self.addon.openSettings.assert_not_called()
 
-    def test_login_error_still_restores_root_sanitized(self):
+    def test_login_error_leaves_listing_untouched_and_sanitized(self):
         with patch.object(self.plugin, 'SessionStore'), patch.object(self.plugin, 'authenticated_client', side_effect=service.NetworkError('Network unavailable.')):
             self.route('login')
         self.assertEqual(self.dialog.ok.call_args.args[1], 'Network unavailable.')
-        self.modules['xbmc'].executebuiltin.assert_called_once_with('Container.Update(plugin://fixture/,replace)')
+        self.assert_no_navigation()
 
-    def test_settings_closes_then_checks_binding_then_root(self):
-        with patch.object(self.plugin, 'SessionStore') as store:
+    def test_settings_checks_binding_after_dialog_without_navigation(self):
+        def close_settings():
+            self.addon.getSetting.assert_not_called()
+            store.assert_not_called()
+
+        self.addon.openSettings.side_effect = close_settings
+        with patch.object(self.plugin, 'SessionStore') as store, patch.object(self.plugin, 'Client') as client:
             self.route('settings')
         self.addon.openSettings.assert_called_once()
         store.return_value.bind.assert_called_once_with('fixture-username', 'fixture-password')
-        self.modules['xbmc'].executebuiltin.assert_called_once_with('Container.Update(plugin://fixture/,replace)')
+        client.assert_not_called()
+        self.assert_no_navigation()
 
-    def test_logout_no_network_and_restores_root(self):
+    def test_logout_no_network_and_leaves_listing_untouched(self):
         with patch.object(self.plugin, 'SessionStore') as store, patch.object(self.plugin, 'Client') as client:
             self.route('logout')
         store.return_value.bind.return_value.logout.assert_called_once()
         client.assert_not_called()
-        self.modules['xbmc'].executebuiltin.assert_called_once()
+        self.assert_no_navigation()
+
+    def test_reopened_action_directories_show_menu_without_account_actions(self):
+        with patch.object(self.plugin, 'SessionStore') as store, patch.object(self.plugin, 'authenticated_client') as auth:
+            for action in ('settings', 'login', 'logout'):
+                with self.subTest(action=action):
+                    directory = self.modules['xbmcplugin']
+                    directory.addDirectoryItem.reset_mock()
+                    directory.endOfDirectory.reset_mock()
+                    self.route(action, handle=1)
+                    self.assertEqual(directory.addDirectoryItem.call_count, 4)
+                    directory.endOfDirectory.assert_called_once_with(1, succeeded=True, cacheToDisc=False)
+        self.addon.openSettings.assert_not_called()
+        self.addon.getSetting.assert_not_called()
+        store.assert_not_called()
+        auth.assert_not_called()
+        self.dialog.ok.assert_not_called()
+        self.modules['xbmc'].executebuiltin.assert_not_called()
 
     def test_playback_error_stays_in_listing_resolves_false(self):
         with patch.object(self.plugin, 'SessionStore'), patch.object(self.plugin, 'authenticated_client', side_effect=service.AuthenticationError('Signed out.')):
-            self.route('play')
+            self.route('play', handle=1)
         self.modules['xbmc'].executebuiltin.assert_not_called()
         self.assertFalse(self.modules['xbmcplugin'].setResolvedUrl.call_args.args[1])
 
     def test_unknown_exception_is_generic_no_raw_marker(self):
         with patch.object(self.plugin, 'Client', side_effect=RuntimeError('SYNTHETIC-SENSITIVE-MARKER')):
-            self.route('browse')
+            self.route('browse', handle=1)
         self.assertEqual(self.dialog.ok.call_args.args[1], 'label-30009')
 
 
